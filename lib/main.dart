@@ -94,7 +94,7 @@ class _TabsDemoState extends State<TabsDemo>
           ),
           const SizedBox(height: 20),
           Image.network(
-            'https://sl.bing.net/eUlA2cOWpA4',
+            'https://fastly.picsum.photos/id/14/2500/1667.jpg',
             width: 150,
             height: 150,
           ),
