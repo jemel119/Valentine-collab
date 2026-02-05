@@ -94,7 +94,7 @@ class _TabsDemoState extends State<TabsDemo>
           ),
           const SizedBox(height: 20),
           Image.network(
-            'https://images.wallpapersden.com/image/download/pc-marvel-s-spider-man-remastered_bWpqameUmZqaraWkpJRmbmdlrWZlbWU.jpg',
+            'https://sl.bing.net/eUlA2cOWpA4',
             width: 150,
             height: 150,
           ),
