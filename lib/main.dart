@@ -1,186 +1,170 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const MyApp());
-}
+void main() => runApp(const ValentineApp());
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class ValentineApp extends StatelessWidget {
+  const ValentineApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: DefaultTabController(
-        length: 4,
-        child: TabsDemo(),
-      ),
+      theme: ThemeData(useMaterial3: true),
+      home: const ValentineHome(),
     );
   }
 }
 
-class TabsDemo extends StatefulWidget {
-  const TabsDemo({super.key});
+class ValentineHome extends StatefulWidget {
+  const ValentineHome({super.key});
 
   @override
-  State<TabsDemo> createState() => _TabsDemoState();
+  State<ValentineHome> createState() => _ValentineHomeState();
 }
 
-class _TabsDemoState extends State<TabsDemo>
+class _ValentineHomeState extends State<ValentineHome>
     with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+  final List<String> emojiOptions = [
+    "😍 Sweet Love",
+    "🥳 Party Love",
+  ];
 
-  final tabs = ['Tab 1', 'Tab 2', 'Tab 3', 'Tab 4'];
+  String selectedEmoji = "😍 Sweet Love";
+
+  late AnimationController controller;
+  late Animation<double> pulse;
+
+  bool showBalloons = false;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+
+    controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat(reverse: true);
+
+    pulse = Tween(begin: 0.9, end: 1.2).animate(
+      CurvedAnimation(parent: controller, curve: Curves.easeInOut),
+    );
   }
 
   @override
   void dispose() {
-    _tabController.dispose();
+    controller.dispose();
     super.dispose();
   }
 
-  Widget _tabOne(BuildContext context) {
-    return Container(
-      color: Colors.blue.shade100,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Welcome to Tab 1',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (_) => AlertDialog(
-                    title: const Text('Alert'),
-                    content: const Text('This is an Alert Dialog'),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text('OK'),
-                      )
-                    ],
-                  ),
-                );
-              },
-              child: const Text('Show Alert'),
-            )
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _tabTwo() {
-    return Container(
-      color: Colors.green.shade100,
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          const TextField(
-            decoration: InputDecoration(
-              labelText: 'Enter text',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Image.network(
-            'https://picsum.photos/200',
-            width: 150,
-            height: 150,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _tabThree(BuildContext context) {
-    return Container(
-      color: Colors.orange.shade100,
-      child: Center(
-        child: ElevatedButton(
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Button pressed in Tab 3!'),
-              ),
-            );
-          },
-          child: const Text('Click me'),
-        ),
-      ),
-    );
-  }
-
-  Widget _tabFour() {
-    return Container(
-      color: Colors.purple.shade100,
-      child: ListView(
-        padding: const EdgeInsets.all(12),
-        children: [
-          Card(
-            elevation: 4,
-            child: ListTile(
-              title: const Text('Item 1'),
-              subtitle: const Text('Details for item 1'),
-            ),
-          ),
-          Card(
-            elevation: 4,
-            child: ListTile(
-              title: const Text('Item 2'),
-              subtitle: const Text('Details for item 2'),
-            ),
-          ),
-          Card(
-            elevation: 4,
-            child: ListTile(
-              title: const Text('Item 3'),
-              subtitle: const Text('Details for item 3'),
-            ),
-          ),
-        ],
-      ),
-    );
+  String get mainEmoji {
+    if (selectedEmoji.contains("Party")) {
+      return "🥰🎉";
+    }
+    return "😍";
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tabs Demo'),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: [
-            for (final tab in tabs) Tab(text: tab),
-          ],
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _tabOne(context),
-          _tabTwo(),
-          _tabThree(context),
-          _tabFour(),
-        ],
-      ),
-      bottomNavigationBar: const BottomAppBar(
-        child: Padding(
-          padding: EdgeInsets.all(12),
-          child: Text(
-            'Bottom App Bar',
-            textAlign: TextAlign.center,
+      appBar: AppBar(title: const Text("Cupid's Emoji Canvas 💘")),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            colors: [Color(0xFFFFCDD2), Color(0xFFE91E63)],
+            radius: 1.2,
+            center: Alignment(0, -0.2),
           ),
+        ),
+        child: Column(
+          children: [
+            const SizedBox(height: 20),
+
+            /// Emoji Selector
+            DropdownButton<String>(
+              value: selectedEmoji,
+              dropdownColor: Colors.white,
+              items: emojiOptions
+                  .map((e) =>
+                      DropdownMenuItem(value: e, child: Text(e)))
+                  .toList(),
+              onChanged: (value) =>
+                  setState(() => selectedEmoji = value ?? selectedEmoji),
+            ),
+
+            const SizedBox(height: 10),
+
+            /// Balloon Toggle
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  showBalloons = !showBalloons;
+                });
+              },
+              child: const Text("Grand Celebration 🎈"),
+            ),
+
+            const SizedBox(height: 20),
+
+            /// Pulsing Emoji
+            Expanded(
+              child: Center(
+                child: AnimatedBuilder(
+                  animation: pulse,
+                  builder: (context, child) {
+                    return Transform.scale(
+                      scale: pulse.value,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+
+                          /// Love Trail Aura
+                          Text(
+                            "💖",
+                            style: TextStyle(
+                              fontSize: 200,
+                              color: Colors.white.withOpacity(0.15),
+                            ),
+                          ),
+
+                          /// Main Emoji
+                          Text(
+                            mainEmoji,
+                            style: const TextStyle(fontSize: 120),
+                          ),
+
+                          /// Sparkles
+                          ...List.generate(8, (index) {
+                            final angle =
+                                (2 * pi / 8) * index + controller.value * 2 * pi;
+                            final radius = 120.0;
+                            return Positioned(
+                              left: 150 + cos(angle) * radius,
+                              top: 150 + sin(angle) * radius,
+                              child: const Text(
+                                "✨",
+                                style: TextStyle(fontSize: 24),
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+
+            /// Balloons Row
+            if (showBalloons)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 20),
+                child: Text(
+                  "🎈 🎈 🎈 🎈 🎈",
+                  style: TextStyle(fontSize: 40),
+                ),
+              ),
+          ],
         ),
       ),
     );
